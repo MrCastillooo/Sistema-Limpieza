@@ -1,0 +1,119 @@
+/* static/styles.css */
+
+/* --- 1. Paleta de Colores y Variables --- */
+:root {
+    --color-bg: #121212;
+    --color-surface: #1e1e1e;
+    --color-primary: #2a2a2e;
+    --color-secondary: #00aaff;
+    --color-text: #e0e0e0;
+    --color-text-muted: #888888;
+    --color-border: #444444;
+    --color-success: #198754;
+    --color-danger: #e83e3e;
+    --color-warning: #ee670d;
+}
+
+/* --- 2. Estilos Globales --- */
+body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: background-color 0.3s ease;
+}
+p, span, h1, h2, h3, h4, h5, h6, label, small, strong, .text-muted, .lead, th, td, li {
+    color: var(--color-text) !important;
+}
+.text-muted {
+    color: var(--color-text-muted) !important;
+}
+
+/* --- 3. Barra de Navegación --- */
+.navbar { background-color: var(--color-surface); border-bottom: 1px solid var(--color-border); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); }
+.navbar .navbar-brand { color: var(--color-secondary); font-weight: bold; }
+.navbar .nav-link { color: var(--color-text-muted); transition: color 0.2s ease-in-out; }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: var(--color-text); }
+.dropdown-menu { background-color: var(--color-surface); border: 1px solid var(--color-border); }
+.dropdown-item { color: var(--color-text-muted); }
+.dropdown-item:hover { background-color: var(--color-primary); color: var(--color-text); }
+
+/* --- 4. Tarjetas y Formularios (Cards & Forms) --- */
+.card { background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
+.form-container { background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); padding: 1.5rem; }
+.card-header { background-color: var(--color-primary); border-bottom: 1px solid var(--color-border); font-weight: 600; color: var(--color-text); }
+.form-container h2 { margin-bottom: 2rem; }
+.form-label { margin-bottom: 0.5rem; font-weight: 500; }
+.form-control, .form-select { background-color: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 8px; }
+.form-control:focus, .form-select:focus { background-color: var(--color-bg); color: var(--color-text); border-color: var(--color-secondary); box-shadow: 0 0 0 0.25rem rgba(0, 170, 255, 0.25); }
+.form-control::placeholder { color: #aaaaaa; opacity: 1; }
+
+/* --- 5. Tablas --- */
+.table { --bs-table-color: var(--color-text); --bs-table-bg: transparent; --bs-table-border-color: var(--color-border); --bs-table-striped-bg: var(--color-primary); --bs-table-striped-color: var(--color-text); --bs-table-hover-bg: var(--color-primary); --bs-table-hover-color: var(--color-text); }
+.table thead th { background-color: var(--color-primary); color: var(--color-text); border-bottom: 2px solid var(--color-secondary); }
+
+/* --- 6. Botones con Efectos --- */
+.btn { border-radius: 8px; padding: 10px 20px; font-weight: 600; border: none; transition: all 0.2s ease-in-out; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+.btn:hover { transform: translateY(-3px); box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+.btn-primary { background-color: var(--color-secondary); color: #121212; }
+.btn-primary:hover { background-color: #33bbff; color: #121212; }
+.btn-danger { background-color: var(--color-danger); color: white; }
+.btn-danger:hover { background-color: #ff6e6e; color: white; }
+.btn-sm { padding: 6px 12px; font-size: 0.875rem; }
+
+/* --- 7. Listas y Badges --- */
+.list-group-item { background-color: transparent; border-color: var(--color-border); }
+
+/* --- 8. Estilos de Cronograma --- */
+.sticky-col { position: -webkit-sticky; position: sticky; left: 0; z-index: 10; }
+.table td.sticky-col { background-color: var(--color-surface); }
+.table th.sticky-col { background-color: var(--color-primary); border-right: 2px solid var(--color-border) !important; }
+
+/* --- 9. Estilos Responsivos para Móviles --- */
+@media (max-width: 768px) {
+    .btn { padding: 8px 14px; font-size: 0.9rem; }
+    .card-header { flex-direction: column; align-items: flex-start !important; gap: 10px; }
+    .form-container { padding: 1.5rem; }
+    .table { font-size: 0.85rem; }
+
+    /* Ocultamos las vistas de escritorio */
+
+    /* Mostramos las vistas de móvil */
+    .cronograma-mobile,
+    .horarios-mobile {
+        display: block !important;
+    }
+}
+
+/* Por defecto en escritorio, ocultamos las vistas de móvil */
+.cronograma-mobile,
+.horarios-mobile {
+    display: none !important;
+}
+
+/* --- 10. Estilos de Reportes --- */
+.report-table td,
+.report-table th {
+    vertical-align: middle; /* Centra verticalmente todo el contenido */
+}
+
+/* Alinea los números a la derecha, que es el estándar para tablas */
+.report-table .text-numeric {
+    text-align: right;
+    padding-right: 15px; /* Añade un poco de espacio a la derecha */
+    font-family: monospace; /* Fuente monoespaciada para que los números se alineen bien */
+    font-size: 0.95rem;
+}
+
+/* Resalta la fila de totales con un borde superior de color */
+.report-table tfoot {
+    border-top: 3px solid var(--color-secondary);
+}
+
+/* --- 10. Estilos para Páginas Especiales --- */
+.login-page {
+    /* Usamos Flexbox para centrar el contenido */
+    display: flex;
+    align-items: center; /* Centrado vertical */
+    justify-content: center; /* Centrado horizontal */
+    min-height: 100vh; /* Asegura que ocupe toda la altura de la pantalla */
+}

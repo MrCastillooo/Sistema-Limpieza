@@ -1,0 +1,26 @@
+{% extends 'inventario/base.html' %}
+{% block title %}{{ accion }} Incidencia{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="form-container">
+            <h2 class="text-center"><i class="bi bi-exclamation-triangle-fill"></i> {{ accion }} Incidencia</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3"><label class="form-label">{{ form.novedad.label }}:</label>{{ form.novedad }}</div>
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label class="form-label">{{ form.fecha_incidencia.label }}:</label>{{ form.fecha_incidencia }}</div>
+                    <div class="col-md-6 mb-3"><label class="form-label">{{ form.turno.label }}:</label>{{ form.turno }}</div>
+                </div>
+                <div class="mb-3"><label class="form-label">{{ form.operador.label }}:</label>{{ form.operador }}</div>
+                <div class="mb-3"><label class="form-label">{{ form.correo.label }}:</label>{{ form.correo }}</div>
+                <div class="mb-3"><label class="form-label">{{ form.detalle.label }}:</label>{{ form.detalle }}</div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a href="{% url 'listar_incidencias' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'inventario/base.html' %}
+{% block title %}Registro de Movimientos{% endblock %}
+{% block content %}
+<div class="registro-movimientos">
+    <h2 class="mb-4 text-center">Historial de Movimientos</h2>
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header text-success"><i class="bi bi-arrow-down-circle-fill"></i> Entradas de Productos</div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for entrada in entradas %}
+                        <li class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">{{ entrada.producto.nombre }}</h5>
+                                <small>{{ entrada.fecha|date:"d/m/Y H:i" }}</small>
+                            </div>
+                            <p class="mb-1">Se añadieron <strong>{{ entrada.cantidad }}</strong> unidades.</p>
+                            <small class="text-muted">ID Movimiento: #{{ entrada.id }}</small>
+                            <div class="mt-2">
+                                {% if perms.inventario.change_entrada %}
+                                    <a href="{% url 'editar_entrada' entrada.id %}" class="btn btn-primary btn-sm" title="Editar Entrada"><i class="bi bi-pencil"></i></a>
+                                {% else %}
+                                    <a href="#" class="btn btn-primary btn-sm disabled" data-bs-toggle="tooltip" title="No tienes permiso para editar"><i class="bi bi-pencil"></i></a>
+                                {% endif %}
+
+                                {% if perms.inventario.delete_entrada %}
+                                    <button type="button" class="btn btn-danger btn-sm"
+                                            data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                            data-delete-url="{% url 'eliminar_entrada' entrada.id %}"
+                                            data-message="¿Seguro que quieres eliminar esta entrada? El stock se reducirá.">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-danger btn-sm disabled" data-bs-toggle="tooltip" title="No tienes permiso para eliminar"><i class="bi bi-trash"></i></button>
+                                {% endif %}
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center p-4">No hay entradas registradas.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header text-danger"><i class="bi bi-arrow-up-circle-fill"></i> Salidas de Productos</div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for salida in salidas %}
+                        <li class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">{{ salida.producto.nombre }}</h5>
+                                <small>{{ salida.fecha|date:"d/m/Y H:i" }}</small>
+                            </div>
+                            <p class="mb-1">Se retiraron <strong>{{ salida.cantidad }}</strong> unidades.</p>
+                            <p class="mb-1">Destino: <span class="badge" style="background-color: {{ salida.color_sector }}; color: {% if salida.sector in 'ADMINISTRACION,ATC,GASTRONOMIA,LIMPIEZA,RRHH' %}#000000{% else %}#FFFFFF{% endif %};">{{ salida.get_sector_display }}</span></p>
+                            <small class="text-muted">ID Movimiento: #{{ salida.id }}</small>
+                            <div class="mt-2">
+                                {% if perms.inventario.change_salida %}
+                                     <a href="{% url 'editar_salida' salida.id %}" class="btn btn-primary btn-sm" title="Editar Salida"><i class="bi bi-pencil"></i></a>
+                                {% else %}
+                                     <a href="#" class="btn btn-primary btn-sm disabled" data-bs-toggle="tooltip" title="No tienes permiso para editar"><i class="bi bi-pencil"></i></a>
+                                {% endif %}
+
+                                {% if perms.inventario.delete_salida %}
+                                    <button type="button" class="btn btn-danger btn-sm"
+                                            data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                            data-delete-url="{% url 'eliminar_salida' salida.id %}"
+                                            data-message="¿Seguro que quieres eliminar esta salida? El stock se restaurará.">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-danger btn-sm disabled" data-bs-toggle="tooltip" title="No tienes permiso para eliminar"><i class="bi bi-trash"></i></button>
+                                {% endif %}
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center p-4">No hay salidas registradas.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

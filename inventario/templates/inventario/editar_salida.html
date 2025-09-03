@@ -1,0 +1,44 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}Editar Salida{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="form-container">
+            <h2 class="text-center text-danger"><i class="bi bi-pencil-square"></i> Editar Salida de Stock</h2>
+            <p class="text-center text-muted">Estás editando la salida #{{ salida.id }} para el producto <strong>{{ salida.producto.nombre }}</strong>.</p>
+            
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                    <strong>Por favor, corrige los siguientes errores:</strong>
+                    <ul>
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Cantidad</label>
+                    {{ form.cantidad }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Sector de Destino</label>
+                    {{ form.sector }}
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'registro_movimientos' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

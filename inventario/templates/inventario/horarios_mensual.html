@@ -1,0 +1,196 @@
+{% extends 'inventario/base.html' %}
+{% load custom_filters %}
+{% block title %}Horarios Mensuales{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <a href="{% url 'vista_horarios_mensual' year=prev_month_date.year month=prev_month_date.month %}" class="btn btn-secondary btn-sm me-3"><i class="bi bi-arrow-left"></i></a>
+            <h5 class="mb-0">{{ current_date|date:"F Y"|capfirst }}</h5>
+            <a href="{% url 'vista_horarios_mensual' year=next_month_date.year month=next_month_date.month %}" class="btn btn-secondary btn-sm ms-3"><i class="bi bi-arrow-right"></i></a>
+        </div>
+        
+        {% if perms.inventario.change_empleado %}
+            <a href="{% url 'gestionar_empleados' %}" class="btn btn-primary btn-sm"><i class="bi bi-people-fill"></i> Gestionar Empleados</a>
+        {% else %}
+            <a href="#" class="btn btn-primary btn-sm disabled" data-bs-toggle="tooltip" title="No tienes permiso para gestionar empleados"><i class="bi bi-people-fill"></i> Gestionar Empleados</a>
+        {% endif %}
+    </div>
+    <div class="card-body p-0 p-md-2">
+        <div class="horarios-desktop">
+            {% for week in month_days %}
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="align-middle sticky-col" style="width: 15%;">Empleado</th>
+                            <th class="align-middle sticky-col" style="width: 10%;">Puesto</th>
+                            {% for day in week %}
+                            <th class="align-middle small {% if day.month != current_date.month %}text-muted{% endif %}">
+                                {{ day|date:"l"|slice:":2"|capfirst }}<br>{{ day.day }}
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for empleado in empleados %}
+                        <tr>
+                            <td class="fw-bold align-middle text-start ps-2 sticky-col">{{ empleado.nombre_apellido }}</td>
+                            <td class="align-middle text-muted small sticky-col">{{ empleado.puesto }}</td>
+                            {% for day in week %}
+                            {% with horario=horarios_dict|get_item:empleado.id|get_item:day %}
+                            <td class="p-1 align-middle {% if day.month != current_date.month %}bg-opacity-10 bg-secondary{% endif %}" 
+                                style="background-color: {{ horario.color|default:'' }} !important;">
+                                
+                                {% if perms.inventario.change_horario %}
+                                    <button type="button" class="btn btn-sm w-100 h-100" style="background: transparent; border: none; color: inherit;"
+                                            data-bs-toggle="modal" data-bs-target="#editHorarioModal"
+                                            data-empleado-id="{{ empleado.id }}"
+                                            data-empleado-nombre="{{ empleado.nombre_apellido }}"
+                                            data-fecha="{{ day|date:'Y-m-d' }}"
+                                            data-fecha-display="{{ day|date:'l, d F'|capfirst }}"
+                                            data-horario="{{ horario.texto_horario|default:'' }}"
+                                            data-color="{{ horario.color|default:'#1e1e1e' }}"
+                                            data-nota="{{ horario.nota|default:'' }}"
+                                            {% if horario.nota %}data-bs-toggle="tooltip" title="{{ horario.nota }}"{% endif %}>
+                                        {{ horario.texto_horario|default:'...' }}
+                                        {% if horario.nota %}<i class="bi bi-info-circle-fill small ms-1"></i>{% endif %}
+                                    </button>
+                                {% else %}
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center" 
+                                         {% if horario.nota %}data-bs-toggle="tooltip" title="{{ horario.nota }}"{% endif %}>
+                                        {{ horario.texto_horario|default:'...' }}
+                                        {% if horario.nota %}<i class="bi bi-info-circle-fill small ms-1"></i>{% endif %}
+                                    </div>
+                                {% endif %}
+
+                            </td>
+                            {% endwith %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="horarios-mobile">
+            <ul class="list-group list-group-flush">
+                {% for empleado in empleados %}
+                <li class="list-group-item">
+                    <strong class="d-block">{{ empleado.nombre_apellido }}</strong>
+                    <small class="text-muted">{{ empleado.puesto }}</small>
+                    {% for week in month_days %}
+                    <div class="border rounded p-2 my-2">
+                        <p class="small text-muted mb-2">Semana del {{ week.0|date:"d/m" }} al {{ week.6|date:"d/m" }}</p>
+                        <div class="row g-2">
+                            {% for day in week %}{% if day.month == current_date.month %}
+                            <div class="col-6">
+                                <label class="form-label small">{{ day|date:"l, d"|capfirst }}:</label>
+                                {% with horario=horarios_dict|get_item:empleado.id|get_item:day %}
+                                    
+                                    {% if perms.inventario.change_horario %}
+                                        <button type="button" class="form-control form-control-sm text-start"
+                                                style="background-color: {{ horario.color|default:'transparent' }} !important;"
+                                                data-bs-toggle="modal" data-bs-target="#editHorarioModal"
+                                                data-empleado-id="{{ empleado.id }}"
+                                                data-empleado-nombre="{{ empleado.nombre_apellido }}"
+                                                data-fecha="{{ day|date:'Y-m-d' }}"
+                                                data-fecha-display="{{ day|date:'l, d F'|capfirst }}"
+                                                data-horario="{{ horario.texto_horario|default:'' }}"
+                                                data-color="{{ horario.color|default:'#1e1e1e' }}"
+                                                data-nota="{{ horario.nota|default:'' }}">
+                                            {{ horario.texto_horario|default:'...' }}
+                                        </button>
+                                    {% else %}
+                                        <div class="form-control form-control-sm text-start" 
+                                             style="background-color: {{ horario.color|default:'transparent' }} !important; opacity: 0.7;">
+                                            {{ horario.texto_horario|default:'...' }}
+                                        </div>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                            {% endif %}{% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editHorarioModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="background-color: var(--color-surface); border-color: var(--color-border);">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Editar Horario</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="horarioForm" action="{% url 'guardar_horario' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="empleado_id" id="form-empleado-id">
+                <input type="hidden" name="fecha" id="form-fecha">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Horario (o estado):</label>
+                        <input type="text" name="texto_horario" id="form-horario" class="form-control" placeholder="Ej: 06:00 a 14:00 o FRANCO">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Color de fondo:</label>
+                        <input type="color" name="color" id="form-color" class="form-control form-control-color">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nota (se verá al pasar el mouse):</label>
+                        <textarea name="nota" id="form-nota" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Lógica para el modal de edición de horarios (versión final y limpia)
+const editHorarioModal = document.getElementById('editHorarioModal');
+if (editHorarioModal) {
+  editHorarioModal.addEventListener('show.bs.modal', event => {
+    // Botón que activó el modal
+    const button = event.relatedTarget;
+    
+    // Leemos todos los datos del botón que se presionó
+    const empleadoId = button.getAttribute('data-empleado-id');
+    const empleadoNombre = button.getAttribute('data-empleado-nombre');
+    const fecha = button.getAttribute('data-fecha');
+    const fechaDisplay = button.getAttribute('data-fecha-display');
+    const horario = button.getAttribute('data-horario');
+    const color = button.getAttribute('data-color');
+    const nota = button.getAttribute('data-nota');
+    
+    // Buscamos los campos del formulario dentro del modal por su ID
+    const modalTitle = editHorarioModal.querySelector('#modalTitle');
+    const formEmpleadoId = editHorarioModal.querySelector('#form-empleado-id');
+    const formFecha = editHorarioModal.querySelector('#form-fecha');
+    const formHorario = editHorarioModal.querySelector('#form-horario');
+    const formColor = editHorarioModal.querySelector('#form-color');
+    const formNota = editHorarioModal.querySelector('#form-nota');
+    
+    // Asignamos los valores leídos a los campos del formulario
+    modalTitle.textContent = `Horario para ${empleadoNombre} - ${fechaDisplay}`;
+    formEmpleadoId.value = empleadoId;
+    formFecha.value = fecha;
+    formHorario.value = horario;
+    formColor.value = color;
+    formNota.value = nota;
+  });
+}
+</script>
+{% endblock %}

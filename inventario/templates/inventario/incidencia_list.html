@@ -1,0 +1,51 @@
+{% extends 'inventario/base.html' %}
+{% block title %}Registro de Incidencias{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-exclamation-triangle"></i> Registro de Incidencias</span>
+        {% if perms.inventario.add_incidencia %}
+        <a href="{% url 'crear_incidencia' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Registrar Incidencia</a>
+        {% else %}
+        <a href="#" class="btn btn-primary btn-sm disabled"><i class="bi bi-plus-lg"></i> Registrar Incidencia</a>
+        {% endif %}
+    </div>
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+            {% for incidencia in incidencias %}
+            <li class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ incidencia.novedad }}</h5>
+                    <small>Registrado: {{ incidencia.fecha_creacion|date:"d/m/Y H:i" }}</small>
+                </div>
+                <p class="mb-1">{{ incidencia.detalle|truncatewords:30 }}</p>
+                <small class="text-muted">
+                    Fecha del Suceso: {{ incidencia.fecha_incidencia|date:"d/m/Y" }} | 
+                    Operador: {{ incidencia.operador.nombre_apellido|default:"N/A" }} | 
+                    Turno: {{ incidencia.get_turno_display }}
+                </small>
+                <div class="text-end mt-2">
+                    {% if perms.inventario.change_incidencia %}
+                    <a href="{% url 'editar_incidencia' incidencia.id %}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> Editar</a>
+                    {% else %}
+                    <a href="#" class="btn btn-primary btn-sm disabled"><i class="bi bi-pencil"></i> Editar</a>
+                    {% endif %}
+                    {% if perms.inventario.delete_incidencia %}
+                    <button type="button" class="btn btn-danger btn-sm"
+                            data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                            data-delete-url="{% url 'eliminar_incidencia' incidencia.id %}"
+                            data-message="¿Seguro que quieres eliminar la incidencia '{{ incidencia.novedad }}'?">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                    {% else %}
+                    <button type="button" class="btn btn-danger btn-sm disabled"><i class="bi bi-trash"></i></button>
+                    {% endif %}
+                </div>
+            </li>
+            {% empty %}
+            <li class="list-group-item text-center p-4">No hay incidencias registradas.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

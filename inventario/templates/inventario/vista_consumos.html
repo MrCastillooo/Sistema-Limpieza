@@ -1,0 +1,157 @@
+{% extends 'inventario/base.html' %}
+{% load custom_filters %}
+{% block title %}Reporte de Consumos por Sector{% endblock %}
+
+{% block content %}
+<div class="card mb-4"> {# Añadimos margen inferior para separar de los gráficos #}
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-bar-chart-line-fill"></i> Reporte de Consumos por Sector</h5>
+    </div>
+    <div class="card-body p-2">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-striped text-center report-table">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="align-middle sticky-col" style="min-width: 200px;">Insumo</th>
+                        <th class="align-middle">Stock Actual</th>
+                        {% for sector_code, sector_name in sectores %}
+                            <th class="align-middle" style="min-width: 120px;">{{ sector_name }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos %}
+                    <tr>
+                        <td class="fw-bold align-middle text-start ps-2 sticky-col">{{ producto.nombre }}</td>
+                        <td class="align-middle text-numeric">
+                            <span class="badge" style="background-color: {% if producto.stock > 10 %}var(--color-success){% elif producto.stock > 0 %}var(--color-warning){% else %}var(--color-danger){% endif %}; color: #121212;">
+                                {{ producto.stock }}
+                            </span>
+                        </td>
+                        {% for sector_code, sector_name in sectores %}
+                            {% with consumos_producto=consumos_data|get_item:producto.nombre %}
+                                <td class="align-middle text-numeric">
+                                    {{ consumos_producto|get_item:sector_code|default:"0" }}
+                                </td>
+                            {% endwith %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-dark">
+                    <tr>
+                        <th class="text-end pe-3 sticky-col" colspan="2">TOTAL CONSUMIDO</th>
+                        {% for sector_code, sector_name in sectores %}
+                            <th class="align-middle text-numeric">
+                                {{ totales_por_sector|get_item:sector_code|default:"0" }}
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                Gráfico de Barras: Consumo Total por Sector
+            </div>
+            <div class="card-body">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                Gráfico Circular: Proporción de Consumo
+            </div>
+            <div class="card-body">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Obtenemos los datos que pasamos desde la vista de Django
+    const labels = JSON.parse('{{ chart_labels|safe }}');
+    const data = JSON.parse('{{ chart_data|safe }}');
+
+    // Paleta de colores para los gráficos
+    const chartColors = [
+        '#00aaff', '#e83e3e', '#ffea00', '#198754', '#800080', 
+        '#FFA500', '#00FFFF', '#ADD8E6', '#FFC0CB', '#808080', 
+        '#0000FF', '#800000', '#FFFFFF', '#6a0dad'
+    ];
+    
+    // --- Configuración del Gráfico de Barras ---
+    const barCtx = document.getElementById('barChart');
+    if (barCtx) {
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Consumido',
+                    data: data,
+                    backgroundColor: chartColors,
+                    borderColor: 'rgba(255, 255, 255, 0.25)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: 'Consumo Agregado por Sector', color: '#e0e0e0', font: { size: 16 } }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#e0e0e0' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    },
+                    x: {
+                        ticks: { color: '#e0e0e0' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // --- Configuración del Gráfico Circular (Torta) ---
+    const pieCtx = document.getElementById('pieChart');
+    if (pieCtx) {
+        new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Consumo',
+                    data: data,
+                    backgroundColor: chartColors,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { color: '#e0e0e0' }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}
